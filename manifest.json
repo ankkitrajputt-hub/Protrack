@@ -1,16 +1,62 @@
 {
-  "name": "Life Tracker",
-  "short_name": "LifeTracker",
-  "start_url": ".",
+  "name": "Life Tracker - Mood & Habits",
+  "short_name": "Life Tracker",
+  "description": "Track your daily mood, build healthy habits, and visualize your progress over time.",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
   "background_color": "#F2F2F7",
-  "theme_color": "#F2F2F7",
-  "orientation": "portrait",
+  "theme_color": "#007AFF",
+  "orientation": "portrait-primary",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["health", "lifestyle", "productivity"],
   "icons": [
     {
       "src": "icon.svg",
       "sizes": "any",
-      "type": "image/svg+xml"
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
-  ]
+  ],
+  "shortcuts": [
+    {
+      "name": "Log Mood",
+      "short_name": "Mood",
+      "description": "Log how you're feeling today",
+      "url": "/?tab=mood",
+      "icons": [{"src": "icon.svg", "sizes": "any"}]
+    },
+    {
+      "name": "View Habits",
+      "short_name": "Habits",
+      "description": "Check and complete your daily habits",
+      "url": "/?tab=habits",
+      "icons": [{"src": "icon.svg", "sizes": "any"}]
+    },
+    {
+      "name": "Statistics",
+      "short_name": "Stats",
+      "description": "View your mood and habit statistics",
+      "url": "/?tab=stats",
+      "icons": [{"src": "icon.svg", "sizes": "any"}]
+    }
+  ],
+  "screenshots": [],
+  "related_applications": [],
+  "prefer_related_applications": false,
+  "handle_links": "preferred",
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
+  "edge_side_panel": {
+    "preferred_width": 400
+  }
 }
