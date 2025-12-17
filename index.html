@@ -17,40 +17,6 @@
 
     <!-- SEO Meta Tags -->
     <meta name="description" content="Track your daily mood, build healthy habits, and visualize your progress over time. A free, privacy-focused life tracking app.">
-    <meta name="keywords" content="mood tracker, habit tracker, wellness, mental health, self-improvement, journaling">
-    <meta name="author" content="Life Tracker">
-
-    <!-- Open Graph -->
-    <meta property="og:title" content="Life Tracker - Track Your Mood & Habits">
-    <meta property="og:description" content="Track your daily mood, build healthy habits, and visualize your progress.">
-    <meta property="og:type" content="website">
-    <meta property="og:image" content="/icon.svg">
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Life Tracker">
-    <meta name="twitter:description" content="Track your daily mood, build healthy habits, and visualize your progress.">
-
-    <!-- Security -->
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="format-detection" content="telephone=no">
-
-    <!-- Import Maps for ES Modules -->
-    <script type="importmap">
-{
-  "imports": {
-    "react": "https://esm.sh/react@^19.1.0",
-    "react-dom/client": "https://esm.sh/react-dom@^19.1.0/client",
-    "lucide-react": "https://esm.sh/lucide-react@^0.468.0?external=react",
-    "recharts": "https://esm.sh/recharts@^2.15.0?external=react,react-dom",
-    "react-dom/": "https://esm.sh/react-dom@^19.1.0/",
-    "react/": "https://esm.sh/react@^19.1.0/"
-  }
-}
-</script>
-
-    <!-- Babel for JSX transpilation -->
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -67,52 +33,20 @@
                         dread: '#FF3B30',
                         dreadDark: '#D63030',
                         text: '#1C1C1E',
-                    },
-                    animation: {
-                        'bounce-soft': 'bounce 0.5s ease-in-out',
-                        'fade-in': 'fadeIn 0.2s ease-out',
-                        'slide-up': 'slideUp 0.3s ease-out',
-                    },
-                    keyframes: {
-                        fadeIn: {
-                            '0%': { opacity: '0', transform: 'translateY(8px)' },
-                            '100%': { opacity: '1', transform: 'translateY(0)' },
-                        },
-                        slideUp: {
-                            '0%': { opacity: '0', transform: 'translateY(100%)' },
-                            '100%': { opacity: '1', transform: 'translateY(0)' },
-                        },
-                    },
+                    }
                 }
             }
         }
     </script>
 
-    <!-- Base Styles -->
     <style>
-        /* System font stack */
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             -webkit-tap-highlight-color: transparent;
             -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
+            overscroll-behavior-y: contain;
         }
-
-        /* Safe area support */
-        .pb-safe {
-            padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
-        }
-
-        /* Hide scrollbar but keep functionality */
-        .hide-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        .hide-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-
-        /* Loading state */
+        .pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px)); }
         #root:empty::after {
             content: '';
             display: block;
@@ -124,57 +58,603 @@
             border-radius: 50%;
             animation: spin 0.8s linear infinite;
         }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: linear-gradient(to right, #FF3B30, #FF6B5B, #007AFF, #8BC34A, #FFCC00);
         }
-
-        /* Prevent pull-to-refresh on mobile */
-        body {
-            overscroll-behavior-y: contain;
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            border: 3px solid #007AFF;
         }
     </style>
-
-    <!-- Custom Styles -->
-    <link rel="stylesheet" href="/index.css">
 </head>
 <body class="bg-cream dark:bg-gray-900 text-text dark:text-white">
     <div id="root"></div>
 
-    <!-- App Entry Point - Using Babel for JSX transpilation -->
-    <script type="text/babel" data-type="module" data-presets="react,typescript" src="/index.tsx"></script>
+    <script type="module">
+import React, { useState, useEffect, useCallback, useMemo } from 'https://esm.sh/react@18.2.0';
+import { createRoot } from 'https://esm.sh/react-dom@18.2.0/client';
+import { Smile, Plus, Check, Trash2, TrendingUp, Target, Settings, Moon, Sun, Flame, BarChart3, Home, X, Save } from 'https://esm.sh/lucide-react@0.468.0?external=react';
+import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip } from 'https://esm.sh/recharts@2.15.0?external=react,react-dom';
 
-    <!-- Service Worker Registration (fallback) -->
-    <script>
-        // Register service worker
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js')
-                    .then(registration => {
-                        console.log('SW registered:', registration.scope);
+const h = React.createElement;
 
-                        // Check for updates
-                        registration.addEventListener('updatefound', () => {
-                            const newWorker = registration.installing;
-                            newWorker.addEventListener('statechange', () => {
-                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                                    // New version available
-                                    console.log('New version available');
-                                }
-                            });
-                        });
-                    })
-                    .catch(error => {
-                        console.error('SW registration failed:', error);
-                    });
+// Utility functions
+const generateId = () => Math.random().toString(36).substring(2, 15);
+const formatDate = (date) => date.toISOString().split('T')[0];
+const getDateString = (daysAgo = 0) => {
+    const date = new Date();
+    date.setDate(date.getDate() - daysAgo);
+    return formatDate(date);
+};
+const formatDisplayDate = (dateStr) => new Date(dateStr).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+const getMoodEmoji = (mood) => ['😢', '😔', '😐', '🙂', '😄'][mood - 1] || '😐';
+const getMoodLabel = (mood) => ['Very Bad', 'Bad', 'Okay', 'Good', 'Great'][mood - 1] || 'Unknown';
+const getMoodColor = (mood) => ['#FF3B30', '#FF6B5B', '#007AFF', '#8BC34A', '#FFCC00'][mood - 1] || '#007AFF';
+
+const calculateStreak = (completedDates) => {
+    if (completedDates.length === 0) return 0;
+    const sortedDates = [...completedDates].sort().reverse();
+    const today = getDateString();
+    const yesterday = getDateString(1);
+    if (sortedDates[0] !== today && sortedDates[0] !== yesterday) return 0;
+    let streak = 1;
+    for (let i = 1; i < sortedDates.length; i++) {
+        const prevDate = new Date(sortedDates[i - 1]);
+        const currDate = new Date(sortedDates[i]);
+        const diffDays = Math.floor((prevDate.getTime() - currDate.getTime()) / (1000 * 60 * 60 * 24));
+        if (diffDays === 1) streak++;
+        else break;
+    }
+    return streak;
+};
+
+// Local Storage
+const STORAGE_KEY = 'life-tracker-data';
+const getStoredData = () => {
+    try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) return JSON.parse(stored);
+    } catch (e) { console.error('Error loading data:', e); }
+    return { moods: [], habits: [], goals: [], settings: { darkMode: false, reminderTime: '20:00', userName: '' } };
+};
+const saveData = (data) => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+    catch (e) { console.error('Error saving data:', e); }
+};
+
+const ACTIVITY_SUGGESTIONS = ['Exercise', 'Meditation', 'Reading', 'Work', 'Family', 'Friends', 'Nature', 'Music', 'Gaming', 'Cooking', 'Shopping', 'Sleep', 'Travel', 'Learning', 'Creative'];
+const HABIT_OPTIONS = [
+    { icon: '💪', name: 'Exercise', color: '#FF6B5B' },
+    { icon: '📖', name: 'Reading', color: '#007AFF' },
+    { icon: '🧘', name: 'Meditation', color: '#8BC34A' },
+    { icon: '💧', name: 'Hydration', color: '#00BCD4' },
+    { icon: '😴', name: 'Sleep 8hrs', color: '#9C27B0' },
+    { icon: '🥗', name: 'Healthy Eating', color: '#4CAF50' },
+    { icon: '📝', name: 'Journaling', color: '#FF9800' },
+    { icon: '🚶', name: 'Walking', color: '#795548' },
+];
+
+// Tab Bar Component
+const TabBar = ({ activeTab, setActiveTab }) => {
+    const tabs = [
+        { id: 'home', icon: Home, label: 'Home' },
+        { id: 'mood', icon: Smile, label: 'Mood' },
+        { id: 'habits', icon: Target, label: 'Habits' },
+        { id: 'stats', icon: BarChart3, label: 'Stats' },
+        { id: 'settings', icon: Settings, label: 'Settings' },
+    ];
+    return h('nav', { className: 'fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 pb-safe z-50' },
+        h('div', { className: 'flex justify-around items-center h-16 max-w-lg mx-auto' },
+            tabs.map(tab => h('button', {
+                key: tab.id,
+                onClick: () => setActiveTab(tab.id),
+                className: `flex flex-col items-center justify-center px-3 py-2 rounded-xl transition-all ${activeTab === tab.id ? 'text-neutral bg-neutral/10' : 'text-gray-500 dark:text-gray-400'}`
+            },
+                h(tab.icon, { size: 22, strokeWidth: activeTab === tab.id ? 2.5 : 2 }),
+                h('span', { className: 'text-xs mt-1 font-medium' }, tab.label)
+            ))
+        )
+    );
+};
+
+// Home Screen
+const HomeScreen = ({ data, setActiveTab, onToggleHabit }) => {
+    const today = getDateString();
+    const todayMood = data.moods.find(m => m.date === today);
+    const weekMoods = data.moods.filter(m => {
+        const moodDate = new Date(m.date);
+        const weekAgo = new Date();
+        weekAgo.setDate(weekAgo.getDate() - 7);
+        return moodDate >= weekAgo;
+    });
+    const avgMood = weekMoods.length > 0 ? (weekMoods.reduce((acc, m) => acc + m.mood, 0) / weekMoods.length).toFixed(1) : '--';
+    const todayHabitsCompleted = data.habits.filter(h => h.completedDates.includes(today)).length;
+    const totalStreaks = data.habits.reduce((acc, h) => acc + calculateStreak(h.completedDates), 0);
+    const hour = new Date().getHours();
+    const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+
+    return h('div', { className: 'space-y-6' },
+        h('div', { className: 'pt-2' },
+            h('h1', { className: 'text-2xl font-bold text-text dark:text-white' }, `${greeting}${data.settings.userName ? `, ${data.settings.userName}` : ''}! 👋`),
+            h('p', { className: 'text-gray-500 dark:text-gray-400 mt-1' }, new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }))
+        ),
+        h('div', { onClick: () => setActiveTab('mood'), className: 'bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm cursor-pointer hover:shadow-md transition-shadow' },
+            h('div', { className: 'flex items-center justify-between' },
+                h('div', null,
+                    h('p', { className: 'text-sm text-gray-500 dark:text-gray-400 font-medium' }, "Today's Mood"),
+                    todayMood
+                        ? h('div', { className: 'flex items-center gap-2 mt-1' },
+                            h('span', { className: 'text-3xl' }, getMoodEmoji(todayMood.mood)),
+                            h('span', { className: 'text-lg font-semibold', style: { color: getMoodColor(todayMood.mood) } }, getMoodLabel(todayMood.mood))
+                        )
+                        : h('p', { className: 'text-lg font-semibold text-gray-400 mt-1' }, 'Not logged yet')
+                ),
+                h('div', { className: 'bg-neutral/10 p-3 rounded-xl' }, h(Smile, { className: 'text-neutral', size: 28 }))
+            )
+        ),
+        h('div', { className: 'grid grid-cols-3 gap-3' },
+            h('div', { className: 'bg-white dark:bg-gray-800 rounded-xl p-4 text-center shadow-sm' },
+                h('p', { className: 'text-2xl font-bold text-neutral' }, avgMood),
+                h('p', { className: 'text-xs text-gray-500 dark:text-gray-400 mt-1' }, 'Week Avg')
+            ),
+            h('div', { className: 'bg-white dark:bg-gray-800 rounded-xl p-4 text-center shadow-sm' },
+                h('p', { className: 'text-2xl font-bold text-joy' }, `${todayHabitsCompleted}/${data.habits.length}`),
+                h('p', { className: 'text-xs text-gray-500 dark:text-gray-400 mt-1' }, 'Habits Done')
+            ),
+            h('div', { className: 'bg-white dark:bg-gray-800 rounded-xl p-4 text-center shadow-sm' },
+                h('p', { className: 'text-2xl font-bold text-dread' }, totalStreaks),
+                h('p', { className: 'text-xs text-gray-500 dark:text-gray-400 mt-1' }, 'Total Streaks')
+            )
+        ),
+        data.habits.length > 0 && h('div', { className: 'bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm' },
+            h('div', { className: 'flex items-center justify-between mb-4' },
+                h('h2', { className: 'font-semibold text-lg text-text dark:text-white' }, "Today's Habits"),
+                h('button', { onClick: () => setActiveTab('habits'), className: 'text-neutral text-sm font-medium' }, 'View All')
+            ),
+            h('div', { className: 'space-y-3' },
+                data.habits.slice(0, 4).map(habit => {
+                    const isCompleted = habit.completedDates.includes(today);
+                    const streak = calculateStreak(habit.completedDates);
+                    return h('div', { key: habit.id, onClick: () => onToggleHabit(habit.id), className: 'flex items-center justify-between p-3 rounded-xl bg-gray-50 dark:bg-gray-700/50 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors' },
+                        h('div', { className: 'flex items-center gap-3' },
+                            h('div', { className: `w-10 h-10 rounded-full flex items-center justify-center text-xl ${isCompleted ? 'bg-green-100' : 'bg-gray-200 dark:bg-gray-600'}` }, isCompleted ? '✓' : habit.icon),
+                            h('div', null,
+                                h('p', { className: `font-medium ${isCompleted ? 'text-green-600 line-through' : 'text-text dark:text-white'}` }, habit.name),
+                                streak > 0 && h('p', { className: 'text-xs text-orange-500 flex items-center gap-1' }, h(Flame, { size: 12 }), ` ${streak} day streak`)
+                            )
+                        ),
+                        h('div', { className: `w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${isCompleted ? 'bg-green-500 border-green-500' : 'border-gray-300 dark:border-gray-500'}` },
+                            isCompleted && h(Check, { size: 14, className: 'text-white' })
+                        )
+                    );
+                })
+            )
+        ),
+        h('div', { className: 'grid grid-cols-2 gap-3' },
+            h('button', { onClick: () => setActiveTab('mood'), className: 'bg-gradient-to-br from-neutral to-neutralDark text-white rounded-xl p-4 text-left shadow-sm hover:shadow-md transition-shadow' },
+                h(Smile, { size: 24, className: 'mb-2' }),
+                h('p', { className: 'font-semibold' }, 'Log Mood'),
+                h('p', { className: 'text-xs opacity-80 mt-1' }, 'Track how you feel')
+            ),
+            h('button', { onClick: () => setActiveTab('stats'), className: 'bg-gradient-to-br from-joy to-orange-400 text-white rounded-xl p-4 text-left shadow-sm hover:shadow-md transition-shadow' },
+                h(TrendingUp, { size: 24, className: 'mb-2' }),
+                h('p', { className: 'font-semibold' }, 'View Stats'),
+                h('p', { className: 'text-xs opacity-80 mt-1' }, 'See your progress')
+            )
+        )
+    );
+};
+
+// Mood Screen
+const MoodScreen = ({ data, onSaveMood }) => {
+    const today = getDateString();
+    const existingMood = data.moods.find(m => m.date === today);
+    const [mood, setMood] = useState(existingMood?.mood || 3);
+    const [note, setNote] = useState(existingMood?.note || '');
+    const [activities, setActivities] = useState(existingMood?.activities || []);
+    const [saved, setSaved] = useState(false);
+
+    const toggleActivity = (activity) => setActivities(prev => prev.includes(activity) ? prev.filter(a => a !== activity) : [...prev, activity]);
+    const handleSave = () => { onSaveMood({ date: today, mood, note, activities }); setSaved(true); setTimeout(() => setSaved(false), 2000); };
+    const recentMoods = data.moods.filter(m => m.date !== today).sort((a, b) => b.timestamp - a.timestamp).slice(0, 5);
+
+    return h('div', { className: 'space-y-6' },
+        h('div', { className: 'pt-2' },
+            h('h1', { className: 'text-2xl font-bold text-text dark:text-white' }, 'How are you feeling?'),
+            h('p', { className: 'text-gray-500 dark:text-gray-400 mt-1' }, formatDisplayDate(today))
+        ),
+        h('div', { className: 'bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm' },
+            h('div', { className: 'space-y-4' },
+                h('div', { className: 'flex justify-between items-center px-2' },
+                    [1, 2, 3, 4, 5].map(m => h('button', { key: m, onClick: () => setMood(m), className: `text-3xl transition-all transform ${mood === m ? 'scale-125' : 'scale-100 opacity-50'}` }, getMoodEmoji(m)))
+                ),
+                h('input', { type: 'range', min: '1', max: '5', value: mood, onChange: e => setMood(Number(e.target.value)), className: 'w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer' }),
+                h('p', { className: 'text-center font-medium', style: { color: getMoodColor(mood) } }, getMoodLabel(mood))
+            )
+        ),
+        h('div', { className: 'bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm' },
+            h('h2', { className: 'font-semibold text-text dark:text-white mb-3' }, 'What have you been up to?'),
+            h('div', { className: 'flex flex-wrap gap-2' },
+                ACTIVITY_SUGGESTIONS.map(activity => h('button', { key: activity, onClick: () => toggleActivity(activity), className: `px-3 py-1.5 rounded-full text-sm font-medium transition-all ${activities.includes(activity) ? 'bg-neutral text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300'}` }, activity))
+            )
+        ),
+        h('div', { className: 'bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm' },
+            h('h2', { className: 'font-semibold text-text dark:text-white mb-3' }, 'Add a note (optional)'),
+            h('textarea', { value: note, onChange: e => setNote(e.target.value), placeholder: 'How was your day?', className: 'w-full p-3 rounded-xl bg-gray-50 dark:bg-gray-700 text-text dark:text-white placeholder-gray-400 resize-none h-24 focus:outline-none focus:ring-2 focus:ring-neutral' })
+        ),
+        h('button', { onClick: handleSave, className: `w-full py-4 rounded-xl font-semibold text-white transition-all ${saved ? 'bg-green-500' : 'bg-neutral hover:bg-neutralDark'}` }, saved ? '✓ Saved!' : existingMood ? 'Update Entry' : 'Save Entry'),
+        recentMoods.length > 0 && h('div', { className: 'bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm' },
+            h('h2', { className: 'font-semibold text-text dark:text-white mb-3' }, 'Recent Entries'),
+            h('div', { className: 'space-y-3' },
+                recentMoods.map(entry => h('div', { key: entry.id, className: 'flex items-center gap-3 p-3 rounded-xl bg-gray-50 dark:bg-gray-700/50' },
+                    h('span', { className: 'text-2xl' }, getMoodEmoji(entry.mood)),
+                    h('div', { className: 'flex-1 min-w-0' },
+                        h('p', { className: 'font-medium text-text dark:text-white' }, formatDisplayDate(entry.date)),
+                        entry.note && h('p', { className: 'text-sm text-gray-500 dark:text-gray-400 truncate' }, entry.note)
+                    )
+                ))
+            )
+        )
+    );
+};
+
+// Habits Screen
+const HabitsScreen = ({ data, onToggleHabit, onAddHabit, onDeleteHabit }) => {
+    const [showAddModal, setShowAddModal] = useState(false);
+    const [customName, setCustomName] = useState('');
+    const today = getDateString();
+    const weekDates = Array.from({ length: 7 }, (_, i) => getDateString(6 - i));
+
+    const handleAddPreset = (preset) => { onAddHabit({ name: preset.name, icon: preset.icon, color: preset.color }); setShowAddModal(false); };
+    const handleAddCustom = () => { if (customName.trim()) { onAddHabit({ name: customName.trim(), icon: '⭐', color: '#007AFF' }); setCustomName(''); setShowAddModal(false); } };
+
+    return h('div', { className: 'space-y-6' },
+        h('div', { className: 'pt-2 flex items-center justify-between' },
+            h('div', null,
+                h('h1', { className: 'text-2xl font-bold text-text dark:text-white' }, 'Habits'),
+                h('p', { className: 'text-gray-500 dark:text-gray-400 mt-1' }, 'Build consistent routines')
+            ),
+            h('button', { onClick: () => setShowAddModal(true), className: 'bg-neutral text-white p-3 rounded-xl hover:bg-neutralDark transition-colors' }, h(Plus, { size: 20 }))
+        ),
+        data.habits.length === 0
+            ? h('div', { className: 'bg-white dark:bg-gray-800 rounded-2xl p-8 text-center shadow-sm' },
+                h(Target, { size: 48, className: 'mx-auto text-gray-300 mb-4' }),
+                h('h3', { className: 'font-semibold text-text dark:text-white mb-2' }, 'No habits yet'),
+                h('p', { className: 'text-gray-500 dark:text-gray-400 mb-4' }, 'Start building positive habits'),
+                h('button', { onClick: () => setShowAddModal(true), className: 'bg-neutral text-white px-6 py-2 rounded-xl font-medium' }, 'Add Your First Habit')
+            )
+            : h('div', { className: 'space-y-4' },
+                data.habits.map(habit => {
+                    const isCompletedToday = habit.completedDates.includes(today);
+                    const streak = calculateStreak(habit.completedDates);
+                    return h('div', { key: habit.id, className: 'bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm' },
+                        h('div', { className: 'flex items-center justify-between mb-3' },
+                            h('div', { className: 'flex items-center gap-3' },
+                                h('div', { className: 'w-12 h-12 rounded-full flex items-center justify-center text-2xl', style: { backgroundColor: `${habit.color}20` } }, habit.icon),
+                                h('div', null,
+                                    h('p', { className: 'font-semibold text-text dark:text-white' }, habit.name),
+                                    streak > 0 && h('p', { className: 'text-sm text-orange-500 flex items-center gap-1' }, h(Flame, { size: 14 }), ` ${streak} day streak`)
+                                )
+                            ),
+                            h('div', { className: 'flex items-center gap-2' },
+                                h('button', { onClick: () => onToggleHabit(habit.id), className: `w-10 h-10 rounded-full flex items-center justify-center transition-all ${isCompletedToday ? 'bg-green-500' : 'bg-gray-100 dark:bg-gray-700'}` },
+                                    isCompletedToday ? h(Check, { size: 20, className: 'text-white' }) : h(Plus, { size: 20, className: 'text-gray-400' })
+                                ),
+                                h('button', { onClick: () => onDeleteHabit(habit.id), className: 'w-10 h-10 rounded-full flex items-center justify-center bg-gray-100 dark:bg-gray-700 hover:bg-red-100 transition-colors' },
+                                    h(Trash2, { size: 18, className: 'text-gray-400 hover:text-red-500' })
+                                )
+                            )
+                        ),
+                        h('div', { className: 'flex justify-between mt-3 pt-3 border-t border-gray-100 dark:border-gray-700' },
+                            weekDates.map(date => {
+                                const isCompleted = habit.completedDates.includes(date);
+                                const isToday = date === today;
+                                const dayName = new Date(date).toLocaleDateString('en-US', { weekday: 'short' });
+                                return h('div', { key: date, className: 'flex flex-col items-center' },
+                                    h('span', { className: 'text-xs text-gray-400 mb-1' }, dayName.charAt(0)),
+                                    h('div', { className: `w-7 h-7 rounded-full flex items-center justify-center text-xs ${isCompleted ? 'bg-green-500 text-white' : isToday ? 'border-2 border-neutral text-neutral' : 'bg-gray-100 dark:bg-gray-700 text-gray-400'}` },
+                                        isCompleted ? '✓' : new Date(date).getDate()
+                                    )
+                                );
+                            })
+                        )
+                    );
+                })
+            ),
+        showAddModal && h('div', { className: 'fixed inset-0 bg-black/50 flex items-end justify-center z-50 p-4' },
+            h('div', { className: 'bg-white dark:bg-gray-800 rounded-2xl w-full max-w-lg max-h-[80vh] overflow-y-auto' },
+                h('div', { className: 'p-5 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between' },
+                    h('h2', { className: 'text-xl font-bold text-text dark:text-white' }, 'Add Habit'),
+                    h('button', { onClick: () => setShowAddModal(false), className: 'p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700' }, h(X, { size: 20, className: 'text-gray-400' }))
+                ),
+                h('div', { className: 'p-5 space-y-4' },
+                    h('div', null,
+                        h('h3', { className: 'font-medium text-text dark:text-white mb-3' }, 'Suggestions'),
+                        h('div', { className: 'grid grid-cols-2 gap-2' },
+                            HABIT_OPTIONS.filter(opt => !data.habits.some(h => h.name === opt.name)).map(preset =>
+                                h('button', { key: preset.name, onClick: () => handleAddPreset(preset), className: 'flex items-center gap-2 p-3 rounded-xl bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors' },
+                                    h('span', { className: 'text-xl' }, preset.icon),
+                                    h('span', { className: 'text-sm font-medium text-text dark:text-white' }, preset.name)
+                                )
+                            )
+                        )
+                    ),
+                    h('div', null,
+                        h('h3', { className: 'font-medium text-text dark:text-white mb-3' }, 'Custom Habit'),
+                        h('div', { className: 'flex gap-2' },
+                            h('input', { type: 'text', value: customName, onChange: e => setCustomName(e.target.value), placeholder: 'Enter habit name', className: 'flex-1 p-3 rounded-xl bg-gray-50 dark:bg-gray-700 text-text dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-neutral' }),
+                            h('button', { onClick: handleAddCustom, disabled: !customName.trim(), className: 'bg-neutral text-white px-4 rounded-xl disabled:opacity-50' }, 'Add')
+                        )
+                    )
+                )
+            )
+        )
+    );
+};
+
+// Stats Screen
+const StatsScreen = ({ data }) => {
+    const [timeRange, setTimeRange] = useState('week');
+    const getDaysCount = () => timeRange === 'week' ? 7 : timeRange === 'month' ? 30 : 365;
+
+    const moodChartData = useMemo(() => {
+        const days = getDaysCount();
+        const chartData = [];
+        for (let i = days - 1; i >= 0; i--) {
+            const date = getDateString(i);
+            const moodEntry = data.moods.find(m => m.date === date);
+            const displayDate = new Date(date);
+            chartData.push({
+                date: timeRange === 'week' ? displayDate.toLocaleDateString('en-US', { weekday: 'short' }) : timeRange === 'month' ? displayDate.getDate().toString() : displayDate.toLocaleDateString('en-US', { month: 'short' }),
+                mood: moodEntry?.mood || null,
+                fullDate: date
             });
         }
+        return chartData;
+    }, [data.moods, timeRange]);
 
-        // Handle tab parameter from PWA shortcuts
-        const urlParams = new URLSearchParams(window.location.search);
-        const initialTab = urlParams.get('tab');
-        if (initialTab) {
-            window.INITIAL_TAB = initialTab;
+    const stats = useMemo(() => {
+        const days = getDaysCount();
+        const relevantMoods = data.moods.filter(m => {
+            const moodDate = new Date(m.date);
+            const cutoff = new Date();
+            cutoff.setDate(cutoff.getDate() - days);
+            return moodDate >= cutoff;
+        });
+        const avgMood = relevantMoods.length > 0 ? relevantMoods.reduce((acc, m) => acc + m.mood, 0) / relevantMoods.length : 0;
+        const moodCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+        relevantMoods.forEach(m => { moodCounts[m.mood]++; });
+        return { avgMood, totalEntries: relevantMoods.length, moodCounts };
+    }, [data.moods, timeRange]);
+
+    return h('div', { className: 'space-y-6' },
+        h('div', { className: 'pt-2' },
+            h('h1', { className: 'text-2xl font-bold text-text dark:text-white' }, 'Statistics'),
+            h('p', { className: 'text-gray-500 dark:text-gray-400 mt-1' }, 'Your progress overview')
+        ),
+        h('div', { className: 'flex bg-gray-100 dark:bg-gray-800 rounded-xl p-1' },
+            ['week', 'month', 'year'].map(range => h('button', { key: range, onClick: () => setTimeRange(range), className: `flex-1 py-2 px-4 rounded-lg font-medium transition-all ${timeRange === range ? 'bg-white dark:bg-gray-700 text-text dark:text-white shadow-sm' : 'text-gray-500 dark:text-gray-400'}` }, range.charAt(0).toUpperCase() + range.slice(1)))
+        ),
+        h('div', { className: 'bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm' },
+            h('h2', { className: 'font-semibold text-text dark:text-white mb-4' }, 'Mood Trend'),
+            stats.totalEntries > 0
+                ? h('div', { className: 'h-48' },
+                    h(ResponsiveContainer, { width: '100%', height: '100%' },
+                        h(AreaChart, { data: moodChartData },
+                            h('defs', null, h('linearGradient', { id: 'moodGradient', x1: '0', y1: '0', x2: '0', y2: '1' },
+                                h('stop', { offset: '5%', stopColor: '#007AFF', stopOpacity: 0.3 }),
+                                h('stop', { offset: '95%', stopColor: '#007AFF', stopOpacity: 0 })
+                            )),
+                            h(CartesianGrid, { strokeDasharray: '3 3', stroke: '#e5e7eb' }),
+                            h(XAxis, { dataKey: 'date', tick: { fontSize: 12 }, tickLine: false, axisLine: false }),
+                            h(YAxis, { domain: [1, 5], ticks: [1, 2, 3, 4, 5], tick: { fontSize: 12 }, tickLine: false, axisLine: false, tickFormatter: getMoodEmoji }),
+                            h(Tooltip, { content: ({ active, payload }) => {
+                                if (active && payload && payload.length && payload[0].payload.mood) {
+                                    const d = payload[0].payload;
+                                    return h('div', { className: 'bg-white dark:bg-gray-700 p-2 rounded-lg shadow-lg border border-gray-200 dark:border-gray-600' },
+                                        h('p', { className: 'text-sm font-medium' }, `${getMoodEmoji(d.mood)} ${getMoodLabel(d.mood)}`),
+                                        h('p', { className: 'text-xs text-gray-500' }, formatDisplayDate(d.fullDate))
+                                    );
+                                }
+                                return null;
+                            }}),
+                            h(Area, { type: 'monotone', dataKey: 'mood', stroke: '#007AFF', strokeWidth: 2, fill: 'url(#moodGradient)', connectNulls: true })
+                        )
+                    )
+                )
+                : h('div', { className: 'h-48 flex items-center justify-center text-gray-400' }, 'No mood data for this period')
+        ),
+        h('div', { className: 'grid grid-cols-2 gap-3' },
+            h('div', { className: 'bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm' },
+                h('p', { className: 'text-sm text-gray-500 dark:text-gray-400' }, 'Average Mood'),
+                h('div', { className: 'flex items-center gap-2 mt-1' },
+                    h('span', { className: 'text-2xl' }, stats.avgMood > 0 ? getMoodEmoji(Math.round(stats.avgMood)) : '—'),
+                    h('span', { className: 'text-xl font-bold text-text dark:text-white' }, stats.avgMood > 0 ? stats.avgMood.toFixed(1) : '--')
+                )
+            ),
+            h('div', { className: 'bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm' },
+                h('p', { className: 'text-sm text-gray-500 dark:text-gray-400' }, 'Entries Logged'),
+                h('p', { className: 'text-2xl font-bold text-text dark:text-white mt-1' }, stats.totalEntries)
+            )
+        ),
+        stats.totalEntries > 0 && h('div', { className: 'bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm' },
+            h('h2', { className: 'font-semibold text-text dark:text-white mb-4' }, 'Mood Distribution'),
+            h('div', { className: 'space-y-2' },
+                [5, 4, 3, 2, 1].map(mood => {
+                    const count = stats.moodCounts[mood];
+                    const percentage = stats.totalEntries > 0 ? ((count / stats.totalEntries) * 100).toFixed(0) : 0;
+                    return h('div', { key: mood, className: 'flex items-center gap-3' },
+                        h('span', { className: 'text-xl w-8' }, getMoodEmoji(mood)),
+                        h('div', { className: 'flex-1 h-6 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden' },
+                            h('div', { className: 'h-full rounded-full transition-all', style: { width: `${percentage}%`, backgroundColor: getMoodColor(mood) } })
+                        ),
+                        h('span', { className: 'text-sm text-gray-500 w-12 text-right' }, `${percentage}%`)
+                    );
+                })
+            )
+        )
+    );
+};
+
+// Settings Screen
+const SettingsScreen = ({ data, onUpdateSettings, onExportData, onClearData }) => {
+    const [userName, setUserName] = useState(data.settings.userName);
+    const [showClearConfirm, setShowClearConfirm] = useState(false);
+
+    return h('div', { className: 'space-y-6' },
+        h('div', { className: 'pt-2' },
+            h('h1', { className: 'text-2xl font-bold text-text dark:text-white' }, 'Settings'),
+            h('p', { className: 'text-gray-500 dark:text-gray-400 mt-1' }, 'Customize your experience')
+        ),
+        h('div', { className: 'bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm' },
+            h('h2', { className: 'font-semibold text-text dark:text-white mb-4' }, 'Profile'),
+            h('div', null,
+                h('label', { className: 'text-sm text-gray-500 dark:text-gray-400' }, 'Your Name'),
+                h('div', { className: 'flex gap-2 mt-1' },
+                    h('input', { type: 'text', value: userName, onChange: e => setUserName(e.target.value), placeholder: 'Enter your name', className: 'flex-1 p-3 rounded-xl bg-gray-50 dark:bg-gray-700 text-text dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-neutral' }),
+                    h('button', { onClick: () => onUpdateSettings({ ...data.settings, userName }), className: 'bg-neutral text-white px-4 rounded-xl hover:bg-neutralDark transition-colors' }, h(Save, { size: 18 }))
+                )
+            )
+        ),
+        h('div', { className: 'bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm' },
+            h('h2', { className: 'font-semibold text-text dark:text-white mb-4' }, 'Appearance'),
+            h('div', { className: 'flex items-center justify-between' },
+                h('div', { className: 'flex items-center gap-3' },
+                    data.settings.darkMode ? h(Moon, { size: 20, className: 'text-neutral' }) : h(Sun, { size: 20, className: 'text-joy' }),
+                    h('span', { className: 'text-text dark:text-white' }, 'Dark Mode')
+                ),
+                h('button', { onClick: () => onUpdateSettings({ ...data.settings, darkMode: !data.settings.darkMode }), className: `w-12 h-7 rounded-full transition-colors relative ${data.settings.darkMode ? 'bg-neutral' : 'bg-gray-200'}` },
+                    h('div', { className: `absolute w-5 h-5 bg-white rounded-full top-1 transition-transform ${data.settings.darkMode ? 'translate-x-6' : 'translate-x-1'}` })
+                )
+            )
+        ),
+        h('div', { className: 'bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm' },
+            h('h2', { className: 'font-semibold text-text dark:text-white mb-4' }, 'Data'),
+            h('div', { className: 'space-y-3' },
+                h('button', { onClick: onExportData, className: 'w-full flex items-center justify-between p-3 rounded-xl bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors' },
+                    h('span', { className: 'text-text dark:text-white' }, 'Export Data'),
+                    h('span', { className: 'text-gray-400' }, 'JSON')
+                ),
+                h('button', { onClick: () => setShowClearConfirm(true), className: 'w-full flex items-center justify-between p-3 rounded-xl bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors' },
+                    h('span', { className: 'text-dread' }, 'Clear All Data'),
+                    h(Trash2, { size: 18, className: 'text-dread' })
+                )
+            )
+        ),
+        h('div', { className: 'text-center py-6 text-gray-400 text-sm' },
+            h('p', null, 'Life Tracker v1.0'),
+            h('p', { className: 'mt-1' }, 'Track your mood, build better habits')
+        ),
+        showClearConfirm && h('div', { className: 'fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4' },
+            h('div', { className: 'bg-white dark:bg-gray-800 rounded-2xl p-6 max-w-sm w-full' },
+                h('h3', { className: 'text-lg font-bold text-text dark:text-white mb-2' }, 'Clear All Data?'),
+                h('p', { className: 'text-gray-500 dark:text-gray-400 mb-4' }, 'This will permanently delete all your data. This action cannot be undone.'),
+                h('div', { className: 'flex gap-3' },
+                    h('button', { onClick: () => setShowClearConfirm(false), className: 'flex-1 py-3 rounded-xl bg-gray-100 dark:bg-gray-700 text-text dark:text-white font-medium' }, 'Cancel'),
+                    h('button', { onClick: () => { onClearData(); setShowClearConfirm(false); }, className: 'flex-1 py-3 rounded-xl bg-dread text-white font-medium' }, 'Delete All')
+                )
+            )
+        )
+    );
+};
+
+// Main App
+const App = () => {
+    const [data, setData] = useState(getStoredData);
+    const [activeTab, setActiveTab] = useState('home');
+
+    useEffect(() => {
+        if (data.settings.darkMode) document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+    }, [data.settings.darkMode]);
+
+    useEffect(() => { saveData(data); }, [data]);
+    useEffect(() => { if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(console.error); }, []);
+
+    const handleSaveMood = useCallback((moodData) => {
+        setData(prev => {
+            const existingIndex = prev.moods.findIndex(m => m.date === moodData.date);
+            const newMood = { ...moodData, id: existingIndex >= 0 ? prev.moods[existingIndex].id : generateId(), timestamp: Date.now() };
+            const newMoods = existingIndex >= 0 ? prev.moods.map((m, i) => i === existingIndex ? newMood : m) : [...prev.moods, newMood];
+            return { ...prev, moods: newMoods };
+        });
+    }, []);
+
+    const handleToggleHabit = useCallback((habitId) => {
+        const today = getDateString();
+        setData(prev => ({
+            ...prev,
+            habits: prev.habits.map(h => {
+                if (h.id !== habitId) return h;
+                const isCompleted = h.completedDates.includes(today);
+                return { ...h, completedDates: isCompleted ? h.completedDates.filter(d => d !== today) : [...h.completedDates, today] };
+            })
+        }));
+    }, []);
+
+    const handleAddHabit = useCallback((habit) => {
+        setData(prev => ({ ...prev, habits: [...prev.habits, { ...habit, id: generateId(), createdAt: Date.now(), completedDates: [] }] }));
+    }, []);
+
+    const handleDeleteHabit = useCallback((habitId) => {
+        setData(prev => ({ ...prev, habits: prev.habits.filter(h => h.id !== habitId) }));
+    }, []);
+
+    const handleUpdateSettings = useCallback((settings) => {
+        setData(prev => ({ ...prev, settings }));
+    }, []);
+
+    const handleExportData = useCallback(() => {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `life-tracker-export-${getDateString()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }, [data]);
+
+    const handleClearData = useCallback(() => {
+        setData({ moods: [], habits: [], goals: [], settings: { darkMode: data.settings.darkMode, reminderTime: '20:00', userName: '' } });
+    }, [data.settings.darkMode]);
+
+    const renderScreen = () => {
+        switch (activeTab) {
+            case 'home': return h(HomeScreen, { data, setActiveTab, onToggleHabit: handleToggleHabit });
+            case 'mood': return h(MoodScreen, { data, onSaveMood: handleSaveMood });
+            case 'habits': return h(HabitsScreen, { data, onToggleHabit: handleToggleHabit, onAddHabit: handleAddHabit, onDeleteHabit: handleDeleteHabit });
+            case 'stats': return h(StatsScreen, { data });
+            case 'settings': return h(SettingsScreen, { data, onUpdateSettings: handleUpdateSettings, onExportData: handleExportData, onClearData: handleClearData });
+            default: return null;
+        }
+    };
+
+    return h('div', { className: 'min-h-screen bg-cream dark:bg-gray-900 transition-colors' },
+        h('main', { className: 'max-w-lg mx-auto px-4 pb-24 pt-4' }, renderScreen()),
+        h(TabBar, { activeTab, setActiveTab })
+    );
+};
+
+// Mount
+createRoot(document.getElementById('root')).render(h(App));
+    </script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(console.error));
         }
     </script>
 </body>
